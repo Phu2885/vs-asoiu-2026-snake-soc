@@ -7,6 +7,7 @@ play.py — интерактивный мост «клавиатура -> SoC (R
     python3 tools/play.py                 # Змейка (asm/snake.asm), управление W A S D или стрелки
     python3 tools/play.py washing         # стиральная машина (asm/washing.asm), пробел = «Старт»
     python3 tools/play.py snake --fps 30  # быстрее обновление (скорость игры в тактах не меняется)
+    python3 tools/play.py --gui           # то же в окне pygame (pip3 install pygame), см. tools/play_gui.py
 
 Что происходит. Скрипт при необходимости собирает программу ассемблером (tools/assembler.py) и
 тестбенч (iverilog), затем запускает `vvp` и общается с ним через стандартные ввод/вывод:
@@ -124,16 +125,21 @@ def render(prog, vram, led, tick, frame, note="", ansi=True):
 
 
 # ---------------------------- ввод с клавиатуры -------------------------------
+CYR = {"ц": "w", "ф": "a", "ы": "s", "в": "d", "й": "q"}      # русская раскладка
+
+
 def parse_keys(data):
     """Байты терминала -> символы протокола ('w','a','s','d',' ') и 'q'."""
+    s = data.decode("utf-8", "ignore") if isinstance(data, bytes) else data
     out, i = [], 0
-    while i < len(data):
-        c = data[i:i + 1]
-        if c == b"\x1b" and data[i + 1:i + 2] == b"[" and i + 2 < len(data):
-            out.append({b"A": "w", b"B": "s", b"C": "d", b"D": "a"}.get(data[i + 2:i + 3], "."))
+    while i < len(s):
+        c = s[i]
+        if c == "\x1b" and s[i + 1:i + 2] == "[" and i + 2 < len(s):
+            out.append({"A": "w", "B": "s", "C": "d", "D": "a"}.get(s[i + 2], "."))
             i += 3
             continue
-        ch = c.decode("latin1").lower()
+        ch = c.lower()
+        ch = CYR.get(ch, ch)
         if ch in "wasd ":
             out.append(ch)
         elif ch in "xk\r":
@@ -203,6 +209,8 @@ def main():
     ap.add_argument("--keys", help="без терминала: по символу на кадр (w a s d пробел, '.' — нет клавиши)")
     ap.add_argument("--extra", type=int, default=0, help="после --keys ещё столько кадров без клавиш")
     ap.add_argument("--print-frames", action="store_true", help="с --keys: печатать все кадры")
+    ap.add_argument("--gui", action="store_true", help="графическое окно pygame вместо терминала")
+    ap.add_argument("--mono", action="store_true", help="с --gui: не подсвечивать яблоко (чистая одноцветная матрица)")
     args = ap.parse_args()
     fps_eff = args.fps if args.fps > 0 else 20.0
     cpf = int(round(25600 / fps_eff))             # 100 тиков/с * 256 тактов/тик / fps
@@ -211,6 +219,15 @@ def main():
     try:
         if args.keys is not None:
             play_headless(args, sim, args.prog)
+        elif args.gui:
+            try:
+                import play_gui
+                import pygame  # noqa: F401
+            except ImportError:
+                sys.exit("для окна нужен pygame:  pip3 install pygame   (терминальный режим работает и без него:"
+                         "  python3 tools/play.py)")
+            info = dict(title=PROGRAMS[args.prog]["title"], x_pattern=X_PATTERN)
+            play_gui.run(sim, info, args.prog, fps=fps_eff, mono=args.mono)
         else:
             if not sys.stdin.isatty():
                 sys.exit("нужен терминал (stdin не tty); для проверок используйте --keys")

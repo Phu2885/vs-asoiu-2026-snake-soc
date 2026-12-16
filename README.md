@@ -13,6 +13,7 @@
 brew install icarus-verilog yosys          # один раз (macOS); matplotlib нужен только для диаграмм
 bash sim/run_tests.sh                      # полная регрессия за ~1.5 мин (то же: make test), журнал в docs/evidence/regression.log
 python3 tools/play.py                      # ИГРАТЬ в «Змейку»: W A S D или стрелки, q — выход
+python3 tools/play.py --gui                # то же в ОКНЕ (pip3 install pygame)
 python3 tools/play.py washing              # стиральная машина: пробел = Старт/Отмена
 python3 tools/assembler.py asm/snake.asm   # ассемблировать программу -> asm/snake.bin/.hex/.lst
 ```
@@ -25,7 +26,7 @@ python3 tools/assembler.py asm/snake.asm   # ассемблировать про
 |---|---|
 | `rtl/` | Verilog: `alu.v`, `register_file.v`, `program_counter.v`, `lfsr16.v`, `control_unit.v`, `cpu_core.v`, `mmio.v`, `memory_top.v`, `soc_top.v` |
 | `asm/` | `gcd.asm`, `washing.asm`, `snake.asm` и результаты ассемблера (`.bin` — для `$readmemb`, `.hex`, `.lst`); `gcd_machine.bin` — НОД, набранный вручную в машинных кодах (оценка 3) |
-| `tools/` | `assembler.py` (ассемблер), `isa_sim.py` (эталонная модель ISA), `play.py` (интерактивный мост), `diff_test.py`, `cross_verify.py`, `plot_wave.py`, `plot_vcd.py`, `disasm.py`, `gen_scheme.py` |
+| `tools/` | `assembler.py` (ассемблер), `isa_sim.py` (эталонная модель ISA), `play.py` (интерактивный мост), `play_gui.py` (окно pygame), `diff_test.py`, `cross_verify.py`, `plot_wave.py`, `plot_vcd.py`, `disasm.py`, `gen_scheme.py` |
 | `tb/` | тестбенчи: `tb_gcd.v`, `tb_washing.v`, `tb_lfsr.v`, `tb_diff.v`, `tb_snake_test.v`, `tb_play.v` (мост) |
 | `tests/` | `test_assembler.py`, `test_snake.py`, `test_snake_rtl.py`, `test_bridge.py`, `snake_ref.py` (независимая модель игры) |
 | `docs/` | `architecture_soc.drawio` (схема в draw.io), `evidence/` (диаграммы, журналы yosys и регрессии), `requirements/` (ТЗ) |
@@ -93,6 +94,8 @@ python3 tools/assembler.py asm/snake.asm   # ассемблировать про
 
 Мост (`tools/play.py` + `tb/tb_play.v`): `play.py` запускает `vvp` и каждые 1/20 с шлёт ему один символ (нажатая клавиша или `.`); тестбенч выставляет её в `KEYS`, гоняет процессор 1280 тактов (5 тиков) и отвечает строкой `F <VRAM> <LED> <TICK>`, а `play.py` рисует кадр цветами ANSI. Python ничего не знает о правилах игры, играет настоящий RTL. Скорость игры привязана к тактам, а не к скорости компьютера: если симулятор не успевает, игра замедляется, но не рассинхронизируется. Режим без терминала: `python3 tools/play.py snake --fps 0 --keys "dddw..."`.
 
+**Графический режим** (`tools/play_gui.py`): `python3 tools/play.py --gui` (один раз `pip3 install pygame`). Тот же обмен с `vvp`, но вместо терминала окно: матрица 8×8 цветными клетками, светодиоды, подсветка яблока (одинокая клетка без соседей — красная, ключ `--mono` отключает), клавиши удерживаются как на геймпаде, подходит русская раскладка (`ц ф ы в`). `python3 tools/play.py washing --gui` — стиральная машина. Окно проверено автоматически без дисплея (`tests/test_gui.py`, драйвер SDL `dummy`); снимки в `docs/evidence/gui_*.png`.
+
 ## Проверка (всё воспроизводится командой `bash sim/run_tests.sh`)
 
 | Что проверяется | Как | Результат |
@@ -105,6 +108,7 @@ python3 tools/assembler.py asm/snake.asm   # ассемблировать про
 | Оценка 5: «Змейка» на модели ISA | 312 сценариев + игра до победы (793 хода) против независимой модели игры | 0 расхождений |
 | «Змейка» на RTL | 25 сценариев, включая победу 64/64 | 0 расхождений |
 | Мост `play.py` | 6 партий подряд через побайтовый протокол: кадры, «X», счёт, перезапуск | PASS |
+| Графический режим `play_gui.py` | ввод в окне (удержание, короткие нажатия, русская раскладка), «X», снимки; без дисплея | PASS |
 | Защёлки, ширины, иерархия | `yosys`: `hierarchy -check`, `proc`, `check -assert`, число `$dlatch` | 0 защёлок |
 
 Тесты проверяют сами себя: например, подмена условия `BLTU` на `<=` в RTL или в модели, неверная маска в `snake.asm` — все такие мутации обнаруживаются.

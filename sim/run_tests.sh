@@ -18,5 +18,7 @@ echo "-- дифференциальный тест RTL против модели
 echo "-- Змейка на модели ISA против эталонной модели игры";       $PY tests/test_snake.py 300 | tail -2
 echo "-- Змейка на RTL против эталонной модели игры";              $PY tests/test_snake_rtl.py 12 | tail -3
 echo "-- интерактивный мост (play.py + tb_play.v), 6 партий";      $PY tests/test_bridge.py 6 | tail -3
+echo "-- графический мост (окно pygame, без экрана), клавиши терминала"
+if $PY -c "import pygame" 2>/dev/null; then $PY tests/test_gui.py 2>&1 | tail -4; else $PY -c "import sys; sys.path.insert(0,'tools'); import play; assert play.parse_keys('цфыв'.encode())==['w','a','s','d']; print('pygame не установлен: проверка окна пропущена (pip3 install pygame); клавиши терминала: ok')"; fi
 echo "-- yosys: иерархия, check, защёлки";                         bash sim/run_yosys.sh 2>&1 | tail -2
 } 2>&1 | tee docs/evidence/regression.log
