@@ -1,0 +1,16 @@
+T 000: 8200  LOAD  r1,[r0+0]        LOAD r1, [r0 + A]       ; r1 = A
+T 001: 8401  LOAD  r2,[r0+1]        LOAD r2, [r0 + B]       ; r2 = B
+T 002: B207  BEQ   r1,r0,->10       loop:   BEQZ r1, a_zero         ; A == 0 -> результат = B
+T 003: B407  BEQ   r2,r0,->11       BEQZ r2, done           ; B == 0 -> результат уже в r1
+T 004: B286  BEQ   r1,r2,->11       BEQ  r1, r2, done       ; A == B -> результат в r1
+T 005: D282  BLTU  r1,r2,->8        BLTU r1, r2, b_bigger   ; A < B (беззнаково)
+T 006: 1250  SUB   r1,r1,r2         SUB  r1, r1, r2         ; A = A - B
+T 007: A002  JUMP  2                JUMP loop
+T 008: 1488  SUB   r2,r2,r1         SUB  r2, r2, r1         ; B = B - A
+T 009: A002  JUMP  2                JUMP loop
+T 00A: 0280  ADD   r1,r2,r0         a_zero: MOV  r1, r2             ; результат = B
+T 00B: 9202  STORE r1,[r0+2]        done:   STORE r1, [r0 + RES]    ; RAM[2] = НОД
+T 00C: A00C  JUMP  12               halt:   HALT                    ; JUMP на себя — остановка
+D 000: 000C                         A:      .word 12
+D 001: 0012                         B:      .word 18
+D 002: FFFF                         RES:    .word 0xFFFF            ; признак «результат ещё не записан»

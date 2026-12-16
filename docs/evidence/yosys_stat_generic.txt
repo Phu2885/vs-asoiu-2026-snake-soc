@@ -1,0 +1,260 @@
+
+14. Printing statistics.
+
+=== $paramod$66f1923dd764ca9a1d839550655172b490545b70\Memory_Top ===
+
+   Number of wires:                 22
+   Number of wire bits:            295
+   Number of public wires:          15
+   Number of public wire bits:     206
+   Number of memories:               2
+   Number of memory bits:        69632
+   Number of processes:              0
+   Number of cells:               4366
+     $dff_16                         1
+     $eq_12                          1
+     $logic_and_1                    1
+     $logic_not_8                    1
+     $meminit_v2                  4353
+     $memrd                          2
+     $memwr_v2                       1
+     $mux_16                         4
+     $mux_8                          1
+     $paramod\MMIO_Periph\TICK_DIV=s32'00000000000000000000000100000000      1
+
+=== $paramod\MMIO_Periph\TICK_DIV=s32'00000000000000000000000100000000 ===
+
+   Number of wires:                 61
+   Number of wire bits:           1543
+   Number of public wires:          14
+   Number of public wire bits:     237
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                 52
+     $add_16                         1
+     $add_32                         3
+     $and_64                         1
+     $dff_16                         1
+     $dff_32                         1
+     $dff_64                         1
+     $dff_8                          1
+     $eq_32                          1
+     $eq_4                           3
+     $logic_and_1                    1
+     $logic_not_4                    1
+     $mux_16                        17
+     $mux_32                         2
+     $mux_64                         6
+     $mux_8                          3
+     $neg_33                         2
+     $not_64                         1
+     $or_64                          1
+     $shift_64                       2
+     $shiftx_64                      1
+     $sub_33                         2
+
+=== ALU ===
+
+   Number of wires:                 22
+   Number of wire bits:            189
+   Number of public wires:           6
+   Number of public wire bits:      53
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                 19
+     $add_16                         1
+     $and_16                         1
+     $eq_16                          1
+     $eq_3                           7
+     $logic_not_3                    1
+     $lt_16                          1
+     $not_16                         1
+     $or_16                          1
+     $pmux_16                        1
+     $shl_16                         1
+     $shr_16                         1
+     $sub_16                         1
+     $xor_16                         1
+
+=== CPU_Core ===
+
+   Number of wires:                 46
+   Number of wire bits:            322
+   Number of public wires:          31
+   Number of public wire bits:     230
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                 27
+     $dff_16                         1
+     $eq_2                           5
+     $eq_4                           4
+     $logic_or_1                     2
+     $mux_16                         7
+     $mux_3                          3
+     ALU                             1
+     Control_Unit                    1
+     LFSR16                          1
+     Program_Counter                 1
+     Register_File                   1
+
+=== Control_Unit ===
+
+   Number of wires:                199
+   Number of wire bits:            248
+   Number of public wires:          17
+   Number of public wire bits:      42
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                193
+     $dff_2                          1
+     $eq_2                          22
+     $eq_4                         123
+     $logic_not_2                    2
+     $logic_not_4                    8
+     $mux_1                          7
+     $mux_2                         16
+     $mux_3                          3
+     $pmux_1                         4
+     $pmux_2                         6
+     $pmux_3                         1
+
+=== LFSR16 ===
+
+   Number of wires:                 10
+   Number of wire bits:             70
+   Number of public wires:           6
+   Number of public wire bits:      36
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                  6
+     $dff_16                         1
+     $mux_16                         2
+     $xor_1                          3
+
+=== Program_Counter ===
+
+   Number of wires:                 14
+   Number of wire bits:             97
+   Number of public wires:           9
+   Number of public wire bits:      59
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                  8
+     $add_12                         2
+     $dff_12                         1
+     $eq_2                           2
+     $mux_12                         2
+     $pmux_12                        1
+
+=== Register_File ===
+
+   Number of wires:                 32
+   Number of wire bits:            329
+   Number of public wires:           9
+   Number of public wire bits:      60
+   Number of memories:               1
+   Number of memory bits:          128
+   Number of processes:              0
+   Number of cells:                 34
+     $logic_and_1                    1
+     $logic_not_3                    2
+     $memrd                          2
+     $memwr_v2                       9
+     $mux_16                        16
+     $mux_3                          3
+     $reduce_bool_3                  1
+
+=== SoC_Top ===
+
+   Number of wires:                 11
+   Number of wire bits:            156
+   Number of public wires:          11
+   Number of public wire bits:     156
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                  2
+     $paramod$66f1923dd764ca9a1d839550655172b490545b70\Memory_Top      1
+     CPU_Core                        1
+
+=== design hierarchy ===
+
+   SoC_Top                           1
+     $paramod$66f1923dd764ca9a1d839550655172b490545b70\Memory_Top      1
+       $paramod\MMIO_Periph\TICK_DIV=s32'00000000000000000000000100000000      1
+     CPU_Core                        1
+       ALU                           1
+       Control_Unit                  1
+       LFSR16                        1
+       Program_Counter               1
+       Register_File                 1
+
+   Number of wires:                417
+   Number of wire bits:           3249
+   Number of public wires:         118
+   Number of public wire bits:    1079
+   Number of memories:               3
+   Number of memory bits:        69760
+   Number of processes:              0
+   Number of cells:               4699
+     $add_12                         2
+     $add_16                         2
+     $add_32                         3
+     $and_16                         1
+     $and_64                         1
+     $dff_12                         1
+     $dff_16                         4
+     $dff_2                          1
+     $dff_32                         1
+     $dff_64                         1
+     $dff_8                          1
+     $eq_12                          1
+     $eq_16                          1
+     $eq_2                          29
+     $eq_3                           7
+     $eq_32                          1
+     $eq_4                         130
+     $logic_and_1                    3
+     $logic_not_2                    2
+     $logic_not_3                    3
+     $logic_not_4                    9
+     $logic_not_8                    1
+     $logic_or_1                     2
+     $lt_16                          1
+     $meminit_v2                  4353
+     $memrd                          4
+     $memwr_v2                      10
+     $mux_1                          7
+     $mux_12                         2
+     $mux_16                        46
+     $mux_2                         16
+     $mux_3                          9
+     $mux_32                         2
+     $mux_64                         6
+     $mux_8                          4
+     $neg_33                         2
+     $not_16                         1
+     $not_64                         1
+     $or_16                          1
+     $or_64                          1
+     $pmux_1                         4
+     $pmux_12                        1
+     $pmux_16                        1
+     $pmux_2                         6
+     $pmux_3                         1
+     $reduce_bool_3                  1
+     $shift_64                       2
+     $shiftx_64                      1
+     $shl_16                         1
+     $shr_16                         1
+     $sub_16                         1
+     $sub_33                         2
+     $xor_1                          3
+     $xor_16                         1
+

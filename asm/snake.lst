@@ -1,0 +1,388 @@
+T 000: 7F00  LDI   r7,256           LI    r7, 0x8000
+T 001: EFC7  SHL   r7,r7,7          
+T 002: 7600  LDI   r3,0             LDI   r3, 0
+T 003: 0200  ADD   r1,r0,r0         CLR   r1
+T 004: 7408  LDI   r2,8             LDI   r2, 8
+T 005: 0BC8  ADD   r5,r7,r1         f_m1:    ADD   r5, r7, r1
+T 006: 9748  STORE r3,[r5+8]        STORE r3, [r5 + VRAM]
+T 007: 6241  ADDI  r1,r1,1          INC   r1
+T 008: C2BC  BNE   r1,r2,->5        BNE   r1, r2, f_m1
+T 009: 7203  LDI   r1,3             LDI   r1, 3                 ; змейка длиной 3: клетки 33, 34, 35 (строка 4), голова справа
+T 00A: 9201  STORE r1,[r0+1]        STORE r1, [r0 + V_HI]
+T 00B: 9203  STORE r1,[r0+3]        STORE r1, [r0 + V_LEN]
+T 00C: 9204  STORE r1,[r0+4]        STORE r1, [r0 + V_DIR]
+T 00D: 9205  STORE r1,[r0+5]        STORE r1, [r0 + V_NDIR]
+T 00E: 9002  STORE r0,[r0+2]        STORE r0, [r0 + V_TI]
+T 00F: 91C2  STORE r0,[r7+2]        STORE r0, [r7 + LED]        ; счёт 0
+T 010: 7821  LDI   r4,33            LDI   r4, 33
+T 011: 981C  STORE r4,[r0+28]       STORE r4, [r0 + BUF]
+T 012: E323  SHR   r1,r4,3          SHR   r1, r4, 3             ; строка = p >> 3
+T 013: 0278  ADD   r1,r1,r7         ADD   r1, r1, r7
+T 014: 7407  LDI   r2,7             LDI   r2, 7
+T 015: 24A0  AND   r2,r2,r4         AND   r2, r2, r4            ; столбец = p & 7
+T 016: 7608  LDI   r3,8             LDI   r3, MASK
+T 017: 06D0  ADD   r3,r3,r2         ADD   r3, r3, r2
+T 018: 86C0  LOAD  r3,[r3+0]        LOAD  r3, [r3 + 0]          ; r3 = 1 << столбец
+T 019: 8448  LOAD  r2,[r1+8]        LOAD  r2, [r1 + VRAM]
+T 01A: 3498  OR    r2,r2,r3         OR    r2, r2, r3
+T 01B: 9448  STORE r2,[r1+8]        STORE r2, [r1 + VRAM]
+T 01C: 7822  LDI   r4,34            LDI   r4, 34
+T 01D: 981D  STORE r4,[r0+29]       STORE r4, [r0 + BUF + 1]
+T 01E: E323  SHR   r1,r4,3          SHR   r1, r4, 3             ; строка = p >> 3
+T 01F: 0278  ADD   r1,r1,r7         ADD   r1, r1, r7
+T 020: 7407  LDI   r2,7             LDI   r2, 7
+T 021: 24A0  AND   r2,r2,r4         AND   r2, r2, r4            ; столбец = p & 7
+T 022: 7608  LDI   r3,8             LDI   r3, MASK
+T 023: 06D0  ADD   r3,r3,r2         ADD   r3, r3, r2
+T 024: 86C0  LOAD  r3,[r3+0]        LOAD  r3, [r3 + 0]          ; r3 = 1 << столбец
+T 025: 8448  LOAD  r2,[r1+8]        LOAD  r2, [r1 + VRAM]
+T 026: 3498  OR    r2,r2,r3         OR    r2, r2, r3
+T 027: 9448  STORE r2,[r1+8]        STORE r2, [r1 + VRAM]
+T 028: 7823  LDI   r4,35            LDI   r4, 35
+T 029: 981E  STORE r4,[r0+30]       STORE r4, [r0 + BUF + 2]
+T 02A: 9800  STORE r4,[r0+0]        STORE r4, [r0 + V_HEAD]
+T 02B: E323  SHR   r1,r4,3          SHR   r1, r4, 3             ; строка = p >> 3
+T 02C: 0278  ADD   r1,r1,r7         ADD   r1, r1, r7
+T 02D: 7407  LDI   r2,7             LDI   r2, 7
+T 02E: 24A0  AND   r2,r2,r4         AND   r2, r2, r4            ; столбец = p & 7
+T 02F: 7608  LDI   r3,8             LDI   r3, MASK
+T 030: 06D0  ADD   r3,r3,r2         ADD   r3, r3, r2
+T 031: 86C0  LOAD  r3,[r3+0]        LOAD  r3, [r3 + 0]          ; r3 = 1 << столбец
+T 032: 8448  LOAD  r2,[r1+8]        LOAD  r2, [r1 + VRAM]
+T 033: 3498  OR    r2,r2,r3         OR    r2, r2, r3
+T 034: 9448  STORE r2,[r1+8]        STORE r2, [r1 + VRAM]
+T 035: FA00  RAND  r5               pa_m5:   RAND  r5
+T 036: 723F  LDI   r1,63            LDI   r1, 63
+T 037: 2B48  AND   r5,r5,r1         AND   r5, r5, r1            ; кандидат: младшие 6 бит
+T 038: E363  SHR   r1,r5,3          SHR   r1, r5, 3             ; строка = p >> 3
+T 039: 0278  ADD   r1,r1,r7         ADD   r1, r1, r7
+T 03A: 7407  LDI   r2,7             LDI   r2, 7
+T 03B: 24A8  AND   r2,r2,r5         AND   r2, r2, r5            ; столбец = p & 7
+T 03C: 7608  LDI   r3,8             LDI   r3, MASK
+T 03D: 06D0  ADD   r3,r3,r2         ADD   r3, r3, r2
+T 03E: 86C0  LOAD  r3,[r3+0]        LOAD  r3, [r3 + 0]          ; r3 = 1 << столбец
+T 03F: 8448  LOAD  r2,[r1+8]        LOAD  r2, [r1 + VRAM]
+T 040: 2498  AND   r2,r2,r3         AND   r2, r2, r3
+T 041: C433  BNE   r2,r0,->53       BNEZ  r2, pa_m5              ; клетка занята — берём следующее число
+T 042: 9A06  STORE r5,[r0+6]        STORE r5, [r0 + V_APPLE]
+T 043: E363  SHR   r1,r5,3          SHR   r1, r5, 3             ; строка = p >> 3
+T 044: 0278  ADD   r1,r1,r7         ADD   r1, r1, r7
+T 045: 7407  LDI   r2,7             LDI   r2, 7
+T 046: 24A8  AND   r2,r2,r5         AND   r2, r2, r5            ; столбец = p & 7
+T 047: 7608  LDI   r3,8             LDI   r3, MASK
+T 048: 06D0  ADD   r3,r3,r2         ADD   r3, r3, r2
+T 049: 86C0  LOAD  r3,[r3+0]        LOAD  r3, [r3 + 0]          ; r3 = 1 << столбец
+T 04A: 8448  LOAD  r2,[r1+8]        LOAD  r2, [r1 + VRAM]
+T 04B: 3498  OR    r2,r2,r3         OR    r2, r2, r3
+T 04C: 9448  STORE r2,[r1+8]        STORE r2, [r1 + VRAM]
+T 04D: 83C1  LOAD  r1,[r7+1]        LOAD  r1, [r7 + TICK]
+T 04E: 9207  STORE r1,[r0+7]        STORE r1, [r0 + V_T0]
+T 04F: 83C0  LOAD  r1,[r7+0]        LOAD  r1, [r7 + KEYS]
+T 050: 740F  LDI   r2,15            LDI   r2, 15
+T 051: 2250  AND   r1,r1,r2         AND   r1, r1, r2
+T 052: B213  BEQ   r1,r0,->102      BEQZ  r1, nokey
+T 053: 7401  LDI   r2,1             LDI   r2, 1
+T 054: 2650  AND   r3,r1,r2         AND   r3, r1, r2
+T 055: B602  BEQ   r3,r0,->88       BEQZ  r3, k1
+T 056: 9005  STORE r0,[r0+5]        STORE r0, [r0 + V_NDIR]     ; W: вверх (0)
+T 057: A066  JUMP  102              JUMP  nokey
+T 058: 7402  LDI   r2,2             k1:     LDI   r2, 2
+T 059: 2650  AND   r3,r1,r2         AND   r3, r1, r2
+T 05A: B603  BEQ   r3,r0,->94       BEQZ  r3, k2
+T 05B: 7801  LDI   r4,1             LDI   r4, 1                 ; A: влево
+T 05C: 9805  STORE r4,[r0+5]        STORE r4, [r0 + V_NDIR]
+T 05D: A066  JUMP  102              JUMP  nokey
+T 05E: 7404  LDI   r2,4             k2:     LDI   r2, 4
+T 05F: 2650  AND   r3,r1,r2         AND   r3, r1, r2
+T 060: B603  BEQ   r3,r0,->100      BEQZ  r3, k3
+T 061: 7802  LDI   r4,2             LDI   r4, 2                 ; S: вниз
+T 062: 9805  STORE r4,[r0+5]        STORE r4, [r0 + V_NDIR]
+T 063: A066  JUMP  102              JUMP  nokey
+T 064: 7803  LDI   r4,3             k3:     LDI   r4, 3                 ; D: вправо
+T 065: 9805  STORE r4,[r0+5]        STORE r4, [r0 + V_NDIR]
+T 066: 85C1  LOAD  r2,[r7+1]        nokey:  LOAD  r2, [r7 + TICK]
+T 067: 8607  LOAD  r3,[r0+7]        LOAD  r3, [r0 + V_T0]
+T 068: 1498  SUB   r2,r2,r3         SUB   r2, r2, r3            ; прошло тиков с прошлого хода
+T 069: 780F  LDI   r4,15            LDI   r4, STEP
+T 06A: D501  BLTU  r2,r4,->108      BLTUL r2, r4, loop          ; рано — продолжаем опрос
+T 06B: A06D  JUMP  109              
+T 06C: A04F  JUMP  79               
+T 06D: 06E0  ADD   r3,r3,r4         stepgo: ADD   r3, r3, r4            ; (метка stepgo нужна тестам: здесь начинается обработка хода)
+T 06E: 9607  STORE r3,[r0+7]        STORE r3, [r0 + V_T0]       ; следующий ход через STEP тиков
+T 06F: 8205  LOAD  r1,[r0+5]        LOAD  r1, [r0 + V_NDIR]
+T 070: 8404  LOAD  r2,[r0+4]        LOAD  r2, [r0 + V_DIR]
+T 071: 7602  LDI   r3,2             LDI   r3, 2
+T 072: 4698  XOR   r3,r2,r3         XOR   r3, r2, r3            ; противоположное направление
+T 073: B2C2  BEQ   r1,r3,->118      BEQ   r1, r3, keep          ; разворот на 180° запрещён
+T 074: 0440  ADD   r2,r1,r0         MOV   r2, r1
+T 075: 9404  STORE r2,[r0+4]        STORE r2, [r0 + V_DIR]
+T 076: 8A00  LOAD  r5,[r0+0]        keep:   LOAD  r5, [r0 + V_HEAD]     ; r5 = p
+T 077: 7610  LDI   r3,16            LDI   r3, DELTA
+T 078: 06D0  ADD   r3,r3,r2         ADD   r3, r3, r2
+T 079: 86C0  LOAD  r3,[r3+0]        LOAD  r3, [r3 + 0]
+T 07A: 0958  ADD   r4,r5,r3         ADD   r4, r5, r3            ; r4 = np = p + DELTA[dir]
+T 07B: B40A  BEQ   r2,r0,->134      BEQZ  r2, w_up              ; проверка выхода за границу поля
+T 07C: 7601  LDI   r3,1             LDI   r3, 1
+T 07D: B4CD  BEQ   r2,r3,->139      BEQ   r2, r3, w_left
+T 07E: 7602  LDI   r3,2             LDI   r3, 2
+T 07F: B4D0  BEQ   r2,r3,->144      BEQ   r2, r3, w_down
+T 080: 7607  LDI   r3,7             LDI   r3, 7                 ; вправо: столбец 7 -> стена
+T 081: 26E8  AND   r3,r3,r5         AND   r3, r3, r5
+T 082: 7207  LDI   r1,7             LDI   r1, 7
+T 083: C641  BNE   r3,r1,->133      BEQL  r3, r1, gameover
+T 084: A0FE  JUMP  254              
+T 085: A093  JUMP  147              JUMP  w_ok
+T 086: 7608  LDI   r3,8             w_up:   LDI   r3, 8                 ; вверх: p < 8 -> стена
+T 087: DAC1  BLTU  r5,r3,->137      BLTUL r5, r3, gameover
+T 088: A08A  JUMP  138              
+T 089: A0FE  JUMP  254              
+T 08A: A093  JUMP  147              JUMP  w_ok
+T 08B: 7607  LDI   r3,7             w_left: LDI   r3, 7                 ; влево: столбец 0 -> стена
+T 08C: 26E8  AND   r3,r3,r5         AND   r3, r3, r5
+T 08D: C601  BNE   r3,r0,->143      BEQL  r3, r0, gameover
+T 08E: A0FE  JUMP  254              
+T 08F: A093  JUMP  147              JUMP  w_ok
+T 090: 7640  LDI   r3,64            w_down: LDI   r3, 64                ; вниз: np >= 64 -> стена
+T 091: D8C1  BLTU  r4,r3,->147      BGEU  r4, r3, gameover
+T 092: A0FE  JUMP  254              
+T 093: 8606  LOAD  r3,[r0+6]        w_ok:   LOAD  r3, [r0 + V_APPLE]
+T 094: C8C1  BNE   r4,r3,->150      BEQL  r4, r3, eat           ; новая клетка — яблоко?
+T 095: A0C9  JUMP  201              
+T 096: 8202  LOAD  r1,[r0+2]        LOAD  r1, [r0 + V_TI]
+T 097: 741C  LDI   r2,28            LDI   r2, BUF
+T 098: 0488  ADD   r2,r2,r1         ADD   r2, r2, r1
+T 099: 8C80  LOAD  r6,[r2+0]        LOAD  r6, [r2 + 0]          ; r6 = позиция хвоста
+T 09A: E3A3  SHR   r1,r6,3          SHR   r1, r6, 3             ; строка = p >> 3
+T 09B: 0278  ADD   r1,r1,r7         ADD   r1, r1, r7
+T 09C: 7407  LDI   r2,7             LDI   r2, 7
+T 09D: 24B0  AND   r2,r2,r6         AND   r2, r2, r6            ; столбец = p & 7
+T 09E: 7608  LDI   r3,8             LDI   r3, MASK
+T 09F: 06D0  ADD   r3,r3,r2         ADD   r3, r3, r2
+T 0A0: 86C0  LOAD  r3,[r3+0]        LOAD  r3, [r3 + 0]          ; r3 = 1 << столбец
+T 0A1: 8448  LOAD  r2,[r1+8]        LOAD  r2, [r1 + VRAM]
+T 0A2: 56C0  NOT   r3,r3            NOT   r3, r3
+T 0A3: 2498  AND   r2,r2,r3         AND   r2, r2, r3
+T 0A4: 9448  STORE r2,[r1+8]        STORE r2, [r1 + VRAM]
+T 0A5: 8202  LOAD  r1,[r0+2]        LOAD  r1, [r0 + V_TI]
+T 0A6: 6241  ADDI  r1,r1,1          INC   r1
+T 0A7: 743F  LDI   r2,63            LDI   r2, 63
+T 0A8: 2250  AND   r1,r1,r2         AND   r1, r1, r2
+T 0A9: 9202  STORE r1,[r0+2]        STORE r1, [r0 + V_TI]       ; TI = (TI + 1) & 63
+T 0AA: E323  SHR   r1,r4,3          SHR   r1, r4, 3             ; строка = p >> 3
+T 0AB: 0278  ADD   r1,r1,r7         ADD   r1, r1, r7
+T 0AC: 7407  LDI   r2,7             LDI   r2, 7
+T 0AD: 24A0  AND   r2,r2,r4         AND   r2, r2, r4            ; столбец = p & 7
+T 0AE: 7608  LDI   r3,8             LDI   r3, MASK
+T 0AF: 06D0  ADD   r3,r3,r2         ADD   r3, r3, r2
+T 0B0: 86C0  LOAD  r3,[r3+0]        LOAD  r3, [r3 + 0]          ; r3 = 1 << столбец
+T 0B1: 8448  LOAD  r2,[r1+8]        LOAD  r2, [r1 + VRAM]
+T 0B2: 2498  AND   r2,r2,r3         AND   r2, r2, r3
+T 0B3: B401  BEQ   r2,r0,->181      BNEL  r2, r0, gameover
+T 0B4: A0FE  JUMP  254              
+T 0B5: 8201  LOAD  r1,[r0+1]        LOAD  r1, [r0 + V_HI]
+T 0B6: 741C  LDI   r2,28            LDI   r2, BUF
+T 0B7: 0488  ADD   r2,r2,r1         ADD   r2, r2, r1
+T 0B8: 9880  STORE r4,[r2+0]        STORE r4, [r2 + 0]          ; BUF[HI] = np
+T 0B9: 6241  ADDI  r1,r1,1          INC   r1
+T 0BA: 743F  LDI   r2,63            LDI   r2, 63
+T 0BB: 2250  AND   r1,r1,r2         AND   r1, r1, r2
+T 0BC: 9201  STORE r1,[r0+1]        STORE r1, [r0 + V_HI]       ; HI = (HI + 1) & 63
+T 0BD: 9800  STORE r4,[r0+0]        STORE r4, [r0 + V_HEAD]
+T 0BE: E323  SHR   r1,r4,3          SHR   r1, r4, 3             ; строка = p >> 3
+T 0BF: 0278  ADD   r1,r1,r7         ADD   r1, r1, r7
+T 0C0: 7407  LDI   r2,7             LDI   r2, 7
+T 0C1: 24A0  AND   r2,r2,r4         AND   r2, r2, r4            ; столбец = p & 7
+T 0C2: 7608  LDI   r3,8             LDI   r3, MASK
+T 0C3: 06D0  ADD   r3,r3,r2         ADD   r3, r3, r2
+T 0C4: 86C0  LOAD  r3,[r3+0]        LOAD  r3, [r3 + 0]          ; r3 = 1 << столбец
+T 0C5: 8448  LOAD  r2,[r1+8]        LOAD  r2, [r1 + VRAM]
+T 0C6: 3498  OR    r2,r2,r3         OR    r2, r2, r3
+T 0C7: 9448  STORE r2,[r1+8]        STORE r2, [r1 + VRAM]
+T 0C8: A04F  JUMP  79               JUMP  loop
+T 0C9: 8203  LOAD  r1,[r0+3]        eat:    LOAD  r1, [r0 + V_LEN]      ; ---- съели яблоко: хвост остаётся, длина растёт ----
+T 0CA: 6241  ADDI  r1,r1,1          INC   r1
+T 0CB: 9203  STORE r1,[r0+3]        STORE r1, [r0 + V_LEN]
+T 0CC: 647D  ADDI  r2,r1,-3         ADDI  r2, r1, -3
+T 0CD: 95C2  STORE r2,[r7+2]        STORE r2, [r7 + LED]        ; счёт = длина - 3
+T 0CE: 8201  LOAD  r1,[r0+1]        LOAD  r1, [r0 + V_HI]
+T 0CF: 741C  LDI   r2,28            LDI   r2, BUF
+T 0D0: 0488  ADD   r2,r2,r1         ADD   r2, r2, r1
+T 0D1: 9880  STORE r4,[r2+0]        STORE r4, [r2 + 0]          ; BUF[HI] = np
+T 0D2: 6241  ADDI  r1,r1,1          INC   r1
+T 0D3: 743F  LDI   r2,63            LDI   r2, 63
+T 0D4: 2250  AND   r1,r1,r2         AND   r1, r1, r2
+T 0D5: 9201  STORE r1,[r0+1]        STORE r1, [r0 + V_HI]       ; HI = (HI + 1) & 63
+T 0D6: 9800  STORE r4,[r0+0]        STORE r4, [r0 + V_HEAD]
+T 0D7: E323  SHR   r1,r4,3          SHR   r1, r4, 3             ; строка = p >> 3
+T 0D8: 0278  ADD   r1,r1,r7         ADD   r1, r1, r7
+T 0D9: 7407  LDI   r2,7             LDI   r2, 7
+T 0DA: 24A0  AND   r2,r2,r4         AND   r2, r2, r4            ; столбец = p & 7
+T 0DB: 7608  LDI   r3,8             LDI   r3, MASK
+T 0DC: 06D0  ADD   r3,r3,r2         ADD   r3, r3, r2
+T 0DD: 86C0  LOAD  r3,[r3+0]        LOAD  r3, [r3 + 0]          ; r3 = 1 << столбец
+T 0DE: 8448  LOAD  r2,[r1+8]        LOAD  r2, [r1 + VRAM]
+T 0DF: 3498  OR    r2,r2,r3         OR    r2, r2, r3
+T 0E0: 9448  STORE r2,[r1+8]        STORE r2, [r1 + VRAM]
+T 0E1: 8203  LOAD  r1,[r0+3]        LOAD  r1, [r0 + V_LEN]      ; (PUSH портит r1 — читаем длину заново)
+T 0E2: 7440  LDI   r2,64            LDI   r2, 64                ; поле заполнено целиком — победа (завершаем игру)
+T 0E3: C281  BNE   r1,r2,->229      BEQL  r1, r2, gameover
+T 0E4: A0FE  JUMP  254              
+T 0E5: FA00  RAND  r5               pa_m10:   RAND  r5
+T 0E6: 723F  LDI   r1,63            LDI   r1, 63
+T 0E7: 2B48  AND   r5,r5,r1         AND   r5, r5, r1            ; кандидат: младшие 6 бит
+T 0E8: E363  SHR   r1,r5,3          SHR   r1, r5, 3             ; строка = p >> 3
+T 0E9: 0278  ADD   r1,r1,r7         ADD   r1, r1, r7
+T 0EA: 7407  LDI   r2,7             LDI   r2, 7
+T 0EB: 24A8  AND   r2,r2,r5         AND   r2, r2, r5            ; столбец = p & 7
+T 0EC: 7608  LDI   r3,8             LDI   r3, MASK
+T 0ED: 06D0  ADD   r3,r3,r2         ADD   r3, r3, r2
+T 0EE: 86C0  LOAD  r3,[r3+0]        LOAD  r3, [r3 + 0]          ; r3 = 1 << столбец
+T 0EF: 8448  LOAD  r2,[r1+8]        LOAD  r2, [r1 + VRAM]
+T 0F0: 2498  AND   r2,r2,r3         AND   r2, r2, r3
+T 0F1: C433  BNE   r2,r0,->229      BNEZ  r2, pa_m10              ; клетка занята — берём следующее число
+T 0F2: 9A06  STORE r5,[r0+6]        STORE r5, [r0 + V_APPLE]
+T 0F3: E363  SHR   r1,r5,3          SHR   r1, r5, 3             ; строка = p >> 3
+T 0F4: 0278  ADD   r1,r1,r7         ADD   r1, r1, r7
+T 0F5: 7407  LDI   r2,7             LDI   r2, 7
+T 0F6: 24A8  AND   r2,r2,r5         AND   r2, r2, r5            ; столбец = p & 7
+T 0F7: 7608  LDI   r3,8             LDI   r3, MASK
+T 0F8: 06D0  ADD   r3,r3,r2         ADD   r3, r3, r2
+T 0F9: 86C0  LOAD  r3,[r3+0]        LOAD  r3, [r3 + 0]          ; r3 = 1 << столбец
+T 0FA: 8448  LOAD  r2,[r1+8]        LOAD  r2, [r1 + VRAM]
+T 0FB: 3498  OR    r2,r2,r3         OR    r2, r2, r3
+T 0FC: 9448  STORE r2,[r1+8]        STORE r2, [r1 + VRAM]
+T 0FD: A04F  JUMP  79               JUMP  loop
+T 0FE: 7C06  LDI   r6,6             LDI   r6, 6                 ; шесть миганий экрана
+T 0FF: 76FF  LDI   r3,255           LDI   r3, 255
+T 100: 0200  ADD   r1,r0,r0         CLR   r1
+T 101: 7408  LDI   r2,8             LDI   r2, 8
+T 102: 0BC8  ADD   r5,r7,r1         f_m11:    ADD   r5, r7, r1
+T 103: 9748  STORE r3,[r5+8]        STORE r3, [r5 + VRAM]
+T 104: 6241  ADDI  r1,r1,1          INC   r1
+T 105: C2BC  BNE   r1,r2,->258      BNE   r1, r2, f_m11
+T 106: 83C1  LOAD  r1,[r7+1]        LOAD  r1, [r7 + TICK]
+T 107: 7814  LDI   r4,20            LDI   r4, FLASH
+T 108: 85C1  LOAD  r2,[r7+1]        d_m12:    LOAD  r2, [r7 + TICK]
+T 109: 1488  SUB   r2,r2,r1         SUB   r2, r2, r1
+T 10A: D53D  BLTU  r2,r4,->264      BLTU  r2, r4, d_m12
+T 10B: 7600  LDI   r3,0             LDI   r3, 0
+T 10C: 0200  ADD   r1,r0,r0         CLR   r1
+T 10D: 7408  LDI   r2,8             LDI   r2, 8
+T 10E: 0BC8  ADD   r5,r7,r1         f_m13:    ADD   r5, r7, r1
+T 10F: 9748  STORE r3,[r5+8]        STORE r3, [r5 + VRAM]
+T 110: 6241  ADDI  r1,r1,1          INC   r1
+T 111: C2BC  BNE   r1,r2,->270      BNE   r1, r2, f_m13
+T 112: 83C1  LOAD  r1,[r7+1]        LOAD  r1, [r7 + TICK]
+T 113: 7814  LDI   r4,20            LDI   r4, FLASH
+T 114: 85C1  LOAD  r2,[r7+1]        d_m14:    LOAD  r2, [r7 + TICK]
+T 115: 1488  SUB   r2,r2,r1         SUB   r2, r2, r1
+T 116: D53D  BLTU  r2,r4,->276      BLTU  r2, r4, d_m14
+T 117: 6DBF  ADDI  r6,r6,-1         DEC   r6
+T 118: BC01  BEQ   r6,r0,->282      BNEL  r6, r0, blink
+T 119: A0FF  JUMP  255              
+T 11A: 0200  ADD   r1,r0,r0         CLR   r1                    ; на экране «X», пока не нажмут клавишу
+T 11B: 7614  LDI   r3,20            xp:     LDI   r3, XPAT
+T 11C: 06C8  ADD   r3,r3,r1         ADD   r3, r3, r1
+T 11D: 86C0  LOAD  r3,[r3+0]        LOAD  r3, [r3 + 0]
+T 11E: 0BC8  ADD   r5,r7,r1         ADD   r5, r7, r1
+T 11F: 9748  STORE r3,[r5+8]        STORE r3, [r5 + VRAM]
+T 120: 6241  ADDI  r1,r1,1          INC   r1
+T 121: 7408  LDI   r2,8             LDI   r2, 8
+T 122: C2B8  BNE   r1,r2,->283      BNE   r1, r2, xp
+T 123: 83C0  LOAD  r1,[r7+0]        wk:     LOAD  r1, [r7 + KEYS]       ; ждём нажатия любой клавиши
+T 124: B23E  BEQ   r1,r0,->291      BEQZ  r1, wk
+T 125: 83C0  LOAD  r1,[r7+0]        wr:     LOAD  r1, [r7 + KEYS]       ; и её отпускания
+T 126: C23E  BNE   r1,r0,->293      BNEZ  r1, wr
+T 127: A002  JUMP  2                JUMP  restart
+D 000: 0000                         V_HEAD:  .word 0                    ; позиция головы
+D 001: 0000                         V_HI:    .word 0                    ; индекс записи головы в BUF
+D 002: 0000                         V_TI:    .word 0                    ; индекс хвоста в BUF
+D 003: 0000                         V_LEN:   .word 0                    ; длина змейки
+D 004: 0000                         V_DIR:   .word 0                    ; направление: 0 вверх, 1 влево, 2 вниз, 3 вправо
+D 005: 0000                         V_NDIR:  .word 0                    ; запрошенное игроком направление
+D 006: 0000                         V_APPLE: .word 0                    ; позиция яблока
+D 007: 0000                         V_T0:    .word 0                    ; момент последнего хода (TICK)
+D 008: 0001                         MASK:    .word 1, 2, 4, 8, 16, 32, 64, 128         ; 1 << x
+D 009: 0002                         MASK:    .word 1, 2, 4, 8, 16, 32, 64, 128         ; 1 << x
+D 00A: 0004                         MASK:    .word 1, 2, 4, 8, 16, 32, 64, 128         ; 1 << x
+D 00B: 0008                         MASK:    .word 1, 2, 4, 8, 16, 32, 64, 128         ; 1 << x
+D 00C: 0010                         MASK:    .word 1, 2, 4, 8, 16, 32, 64, 128         ; 1 << x
+D 00D: 0020                         MASK:    .word 1, 2, 4, 8, 16, 32, 64, 128         ; 1 << x
+D 00E: 0040                         MASK:    .word 1, 2, 4, 8, 16, 32, 64, 128         ; 1 << x
+D 00F: 0080                         MASK:    .word 1, 2, 4, 8, 16, 32, 64, 128         ; 1 << x
+D 010: FFF8                         DELTA:   .word -8, -1, 8, 1                        ; смещение позиции по направлению
+D 011: FFFF                         DELTA:   .word -8, -1, 8, 1                        ; смещение позиции по направлению
+D 012: 0008                         DELTA:   .word -8, -1, 8, 1                        ; смещение позиции по направлению
+D 013: 0001                         DELTA:   .word -8, -1, 8, 1                        ; смещение позиции по направлению
+D 014: 0081                         XPAT:    .word 0x81, 0x42, 0x24, 0x18, 0x18, 0x24, 0x42, 0x81   ; картинка «X»
+D 015: 0042                         XPAT:    .word 0x81, 0x42, 0x24, 0x18, 0x18, 0x24, 0x42, 0x81   ; картинка «X»
+D 016: 0024                         XPAT:    .word 0x81, 0x42, 0x24, 0x18, 0x18, 0x24, 0x42, 0x81   ; картинка «X»
+D 017: 0018                         XPAT:    .word 0x81, 0x42, 0x24, 0x18, 0x18, 0x24, 0x42, 0x81   ; картинка «X»
+D 018: 0018                         XPAT:    .word 0x81, 0x42, 0x24, 0x18, 0x18, 0x24, 0x42, 0x81   ; картинка «X»
+D 019: 0024                         XPAT:    .word 0x81, 0x42, 0x24, 0x18, 0x18, 0x24, 0x42, 0x81   ; картинка «X»
+D 01A: 0042                         XPAT:    .word 0x81, 0x42, 0x24, 0x18, 0x18, 0x24, 0x42, 0x81   ; картинка «X»
+D 01B: 0081                         XPAT:    .word 0x81, 0x42, 0x24, 0x18, 0x18, 0x24, 0x42, 0x81   ; картинка «X»
+D 01C: 0000                         BUF:     .space 64                  ; кольцевой буфер: позиции клеток змейки
+D 01D: 0000                         BUF:     .space 64                  ; кольцевой буфер: позиции клеток змейки
+D 01E: 0000                         BUF:     .space 64                  ; кольцевой буфер: позиции клеток змейки
+D 01F: 0000                         BUF:     .space 64                  ; кольцевой буфер: позиции клеток змейки
+D 020: 0000                         BUF:     .space 64                  ; кольцевой буфер: позиции клеток змейки
+D 021: 0000                         BUF:     .space 64                  ; кольцевой буфер: позиции клеток змейки
+D 022: 0000                         BUF:     .space 64                  ; кольцевой буфер: позиции клеток змейки
+D 023: 0000                         BUF:     .space 64                  ; кольцевой буфер: позиции клеток змейки
+D 024: 0000                         BUF:     .space 64                  ; кольцевой буфер: позиции клеток змейки
+D 025: 0000                         BUF:     .space 64                  ; кольцевой буфер: позиции клеток змейки
+D 026: 0000                         BUF:     .space 64                  ; кольцевой буфер: позиции клеток змейки
+D 027: 0000                         BUF:     .space 64                  ; кольцевой буфер: позиции клеток змейки
+D 028: 0000                         BUF:     .space 64                  ; кольцевой буфер: позиции клеток змейки
+D 029: 0000                         BUF:     .space 64                  ; кольцевой буфер: позиции клеток змейки
+D 02A: 0000                         BUF:     .space 64                  ; кольцевой буфер: позиции клеток змейки
+D 02B: 0000                         BUF:     .space 64                  ; кольцевой буфер: позиции клеток змейки
+D 02C: 0000                         BUF:     .space 64                  ; кольцевой буфер: позиции клеток змейки
+D 02D: 0000                         BUF:     .space 64                  ; кольцевой буфер: позиции клеток змейки
+D 02E: 0000                         BUF:     .space 64                  ; кольцевой буфер: позиции клеток змейки
+D 02F: 0000                         BUF:     .space 64                  ; кольцевой буфер: позиции клеток змейки
+D 030: 0000                         BUF:     .space 64                  ; кольцевой буфер: позиции клеток змейки
+D 031: 0000                         BUF:     .space 64                  ; кольцевой буфер: позиции клеток змейки
+D 032: 0000                         BUF:     .space 64                  ; кольцевой буфер: позиции клеток змейки
+D 033: 0000                         BUF:     .space 64                  ; кольцевой буфер: позиции клеток змейки
+D 034: 0000                         BUF:     .space 64                  ; кольцевой буфер: позиции клеток змейки
+D 035: 0000                         BUF:     .space 64                  ; кольцевой буфер: позиции клеток змейки
+D 036: 0000                         BUF:     .space 64                  ; кольцевой буфер: позиции клеток змейки
+D 037: 0000                         BUF:     .space 64                  ; кольцевой буфер: позиции клеток змейки
+D 038: 0000                         BUF:     .space 64                  ; кольцевой буфер: позиции клеток змейки
+D 039: 0000                         BUF:     .space 64                  ; кольцевой буфер: позиции клеток змейки
+D 03A: 0000                         BUF:     .space 64                  ; кольцевой буфер: позиции клеток змейки
+D 03B: 0000                         BUF:     .space 64                  ; кольцевой буфер: позиции клеток змейки
+D 03C: 0000                         BUF:     .space 64                  ; кольцевой буфер: позиции клеток змейки
+D 03D: 0000                         BUF:     .space 64                  ; кольцевой буфер: позиции клеток змейки
+D 03E: 0000                         BUF:     .space 64                  ; кольцевой буфер: позиции клеток змейки
+D 03F: 0000                         BUF:     .space 64                  ; кольцевой буфер: позиции клеток змейки
+D 040: 0000                         BUF:     .space 64                  ; кольцевой буфер: позиции клеток змейки
+D 041: 0000                         BUF:     .space 64                  ; кольцевой буфер: позиции клеток змейки
+D 042: 0000                         BUF:     .space 64                  ; кольцевой буфер: позиции клеток змейки
+D 043: 0000                         BUF:     .space 64                  ; кольцевой буфер: позиции клеток змейки
+D 044: 0000                         BUF:     .space 64                  ; кольцевой буфер: позиции клеток змейки
+D 045: 0000                         BUF:     .space 64                  ; кольцевой буфер: позиции клеток змейки
+D 046: 0000                         BUF:     .space 64                  ; кольцевой буфер: позиции клеток змейки
+D 047: 0000                         BUF:     .space 64                  ; кольцевой буфер: позиции клеток змейки
+D 048: 0000                         BUF:     .space 64                  ; кольцевой буфер: позиции клеток змейки
+D 049: 0000                         BUF:     .space 64                  ; кольцевой буфер: позиции клеток змейки
+D 04A: 0000                         BUF:     .space 64                  ; кольцевой буфер: позиции клеток змейки
+D 04B: 0000                         BUF:     .space 64                  ; кольцевой буфер: позиции клеток змейки
+D 04C: 0000                         BUF:     .space 64                  ; кольцевой буфер: позиции клеток змейки
+D 04D: 0000                         BUF:     .space 64                  ; кольцевой буфер: позиции клеток змейки
+D 04E: 0000                         BUF:     .space 64                  ; кольцевой буфер: позиции клеток змейки
+D 04F: 0000                         BUF:     .space 64                  ; кольцевой буфер: позиции клеток змейки
+D 050: 0000                         BUF:     .space 64                  ; кольцевой буфер: позиции клеток змейки
+D 051: 0000                         BUF:     .space 64                  ; кольцевой буфер: позиции клеток змейки
+D 052: 0000                         BUF:     .space 64                  ; кольцевой буфер: позиции клеток змейки
+D 053: 0000                         BUF:     .space 64                  ; кольцевой буфер: позиции клеток змейки
+D 054: 0000                         BUF:     .space 64                  ; кольцевой буфер: позиции клеток змейки
+D 055: 0000                         BUF:     .space 64                  ; кольцевой буфер: позиции клеток змейки
+D 056: 0000                         BUF:     .space 64                  ; кольцевой буфер: позиции клеток змейки
+D 057: 0000                         BUF:     .space 64                  ; кольцевой буфер: позиции клеток змейки
+D 058: 0000                         BUF:     .space 64                  ; кольцевой буфер: позиции клеток змейки
+D 059: 0000                         BUF:     .space 64                  ; кольцевой буфер: позиции клеток змейки
+D 05A: 0000                         BUF:     .space 64                  ; кольцевой буфер: позиции клеток змейки
+D 05B: 0000                         BUF:     .space 64                  ; кольцевой буфер: позиции клеток змейки

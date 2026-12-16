@@ -1,0 +1,66 @@
+T 000: 7F00  LDI   r7,256           LI    r7, 0x8000              ; база MMIO
+T 001: EFC7  SHL   r7,r7,7          
+T 002: 7C10  LDI   r6,16            LDI   r6, K_START
+T 003: 0A00  ADD   r5,r0,r0         CLR   r5                      ; r5 = значение LED в ожидании (0)
+T 004: 9BC2  STORE r5,[r7+2]        idle:   STORE r5, [r7 + LED]          ; режим ожидания
+T 005: 83C0  LOAD  r1,[r7+0]        rel1:   LOAD  r1, [r7 + KEYS]         ; дождаться отпускания START
+T 006: 2270  AND   r1,r1,r6         AND   r1, r1, r6
+T 007: C23D  BNE   r1,r0,->5        BNEZ  r1, rel1
+T 008: 83C0  LOAD  r1,[r7+0]        press:  LOAD  r1, [r7 + KEYS]         ; дождаться нажатия START
+T 009: 2270  AND   r1,r1,r6         AND   r1, r1, r6
+T 00A: B23D  BEQ   r1,r0,->8        BEQZ  r1, press
+T 00B: 83C0  LOAD  r1,[r7+0]        rel2:   LOAD  r1, [r7 + KEYS]         ; и отпускания (чтобы нажатие не сочли отменой)
+T 00C: 2270  AND   r1,r1,r6         AND   r1, r1, r6
+T 00D: C23D  BNE   r1,r0,->11       BNEZ  r1, rel2
+T 00E: 7201  LDI   r1,1             LDI   r1, 1
+T 00F: 93C2  STORE r1,[r7+2]        STORE r1, [r7 + LED]          ; показать текущий шаг
+T 010: 792C  LDI   r4,300           LI    r4, T_FILL
+T 011: 87C1  LOAD  r3,[r7+1]        LOAD  r3, [r7 + TICK]         ; t0 = TICK
+T 012: 83C0  LOAD  r1,[r7+0]        w_m1:    LOAD  r1, [r7 + KEYS]
+T 013: 2270  AND   r1,r1,r6         AND   r1, r1, r6
+T 014: B201  BEQ   r1,r0,->22       BNEL  r1, r0, cancel          ; нажат START -> отмена цикла
+T 015: A040  JUMP  64               
+T 016: 85C1  LOAD  r2,[r7+1]        LOAD  r2, [r7 + TICK]
+T 017: 1498  SUB   r2,r2,r3         SUB   r2, r2, r3              ; прошло тиков
+T 018: D539  BLTU  r2,r4,->18       BLTU  r2, r4, w_m1             ; пока прошло < длительности — ждём
+T 019: 7202  LDI   r1,2             LDI   r1, 2
+T 01A: 93C2  STORE r1,[r7+2]        STORE r1, [r7 + LED]          ; показать текущий шаг
+T 01B: 7804  LDI   r4,4             LI    r4, T_WASH
+T 01C: E907  SHL   r4,r4,7          
+T 01D: 691F  ADDI  r4,r4,31         
+T 01E: 691F  ADDI  r4,r4,31         
+T 01F: 691A  ADDI  r4,r4,26         
+T 020: 87C1  LOAD  r3,[r7+1]        LOAD  r3, [r7 + TICK]         ; t0 = TICK
+T 021: 83C0  LOAD  r1,[r7+0]        w_m2:    LOAD  r1, [r7 + KEYS]
+T 022: 2270  AND   r1,r1,r6         AND   r1, r1, r6
+T 023: B201  BEQ   r1,r0,->37       BNEL  r1, r0, cancel          ; нажат START -> отмена цикла
+T 024: A040  JUMP  64               
+T 025: 85C1  LOAD  r2,[r7+1]        LOAD  r2, [r7 + TICK]
+T 026: 1498  SUB   r2,r2,r3         SUB   r2, r2, r3              ; прошло тиков
+T 027: D539  BLTU  r2,r4,->33       BLTU  r2, r4, w_m2             ; пока прошло < длительности — ждём
+T 028: 7204  LDI   r1,4             LDI   r1, 4
+T 029: 93C2  STORE r1,[r7+2]        STORE r1, [r7 + LED]          ; показать текущий шаг
+T 02A: 792C  LDI   r4,300           LI    r4, T_DRAIN
+T 02B: 87C1  LOAD  r3,[r7+1]        LOAD  r3, [r7 + TICK]         ; t0 = TICK
+T 02C: 83C0  LOAD  r1,[r7+0]        w_m3:    LOAD  r1, [r7 + KEYS]
+T 02D: 2270  AND   r1,r1,r6         AND   r1, r1, r6
+T 02E: B201  BEQ   r1,r0,->48       BNEL  r1, r0, cancel          ; нажат START -> отмена цикла
+T 02F: A040  JUMP  64               
+T 030: 85C1  LOAD  r2,[r7+1]        LOAD  r2, [r7 + TICK]
+T 031: 1498  SUB   r2,r2,r3         SUB   r2, r2, r3              ; прошло тиков
+T 032: D539  BLTU  r2,r4,->44       BLTU  r2, r4, w_m3             ; пока прошло < длительности — ждём
+T 033: 7208  LDI   r1,8             LDI   r1, 8
+T 034: 93C2  STORE r1,[r7+2]        STORE r1, [r7 + LED]          ; показать текущий шаг
+T 035: 7990  LDI   r4,400           LI    r4, T_SPIN
+T 036: 87C1  LOAD  r3,[r7+1]        LOAD  r3, [r7 + TICK]         ; t0 = TICK
+T 037: 83C0  LOAD  r1,[r7+0]        w_m4:    LOAD  r1, [r7 + KEYS]
+T 038: 2270  AND   r1,r1,r6         AND   r1, r1, r6
+T 039: B201  BEQ   r1,r0,->59       BNEL  r1, r0, cancel          ; нажат START -> отмена цикла
+T 03A: A040  JUMP  64               
+T 03B: 85C1  LOAD  r2,[r7+1]        LOAD  r2, [r7 + TICK]
+T 03C: 1498  SUB   r2,r2,r3         SUB   r2, r2, r3              ; прошло тиков
+T 03D: D539  BLTU  r2,r4,->55       BLTU  r2, r4, w_m4             ; пока прошло < длительности — ждём
+T 03E: 7A80  LDI   r5,128           LDI   r5, L_DONE              ; цикл завершён: показать «готово» и ждать нового запуска
+T 03F: A004  JUMP  4                JUMP  idle
+T 040: 0A00  ADD   r5,r0,r0         cancel: CLR   r5                      ; отмена: LED = 0, снова в ожидание
+T 041: A004  JUMP  4                JUMP  idle
