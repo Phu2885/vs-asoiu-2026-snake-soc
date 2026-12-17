@@ -103,7 +103,7 @@ T 065: 9805  STORE r4,[r0+5]        STORE r4, [r0 + V_NDIR]
 T 066: 85C1  LOAD  r2,[r7+1]        nokey:  LOAD  r2, [r7 + TICK]
 T 067: 8607  LOAD  r3,[r0+7]        LOAD  r3, [r0 + V_T0]
 T 068: 1498  SUB   r2,r2,r3         SUB   r2, r2, r3            ; прошло тиков с прошлого хода
-T 069: 780F  LDI   r4,15            LDI   r4, STEP
+T 069: 781E  LDI   r4,30            LDI   r4, STEP
 T 06A: D501  BLTU  r2,r4,->108      BLTUL r2, r4, loop          ; рано — продолжаем опрос
 T 06B: A06D  JUMP  109              
 T 06C: A04F  JUMP  79               

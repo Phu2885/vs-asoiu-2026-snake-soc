@@ -60,6 +60,7 @@ class Sim:
         args = ["vvp", vvp, "+rom=" + os.path.relpath(prefix + ".bin", ROOT), "+cpf=%d" % cpf]
         if os.path.exists(prefix + ".data.bin"):
             args.append("+ram=" + os.path.relpath(prefix + ".data.bin", ROOT))
+        self.apple = None
         self.p = subprocess.Popen(args, cwd=ROOT, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                   stderr=subprocess.DEVNULL)
         while True:                                   # ждём READY (предупреждения $readmemb пропускаем)
@@ -81,6 +82,7 @@ class Sim:
                 raise RuntimeError("симулятор остановился")
             if ln.startswith(b"F "):
                 f = ln.split()
+                self.apple = int(f[4], 16) if len(f) > 4 else None   # ячейка яблока (RAM[6] змейки)
                 return int(f[1], 16), int(f[2], 16), int(f[3], 16)
 
     def close(self):
@@ -95,8 +97,9 @@ class Sim:
 
 
 # ------------------------------- рисование ------------------------------------
-def render(prog, vram, led, tick, frame, note="", ansi=True):
+def render(prog, vram, led, tick, frame, note="", ansi=True, apple=None):
     on  = "\x1b[48;5;46m  \x1b[0m" if ansi else "██"
+    apple_px = "\x1b[48;5;196m  \x1b[0m" if ansi else "◆◆"
     off = "\x1b[48;5;236m  \x1b[0m" if ansi else "··"
     if ansi and vram == X_PATTERN:
         on = "\x1b[48;5;196m  \x1b[0m"
@@ -105,7 +108,9 @@ def render(prog, vram, led, tick, frame, note="", ansi=True):
         lines.append("  ┌" + "──" * 8 + "┐")
         for y in range(8):
             row = (vram >> (8 * y)) & 0xFF
-            lines.append("  │" + "".join(on if row >> x & 1 else off for x in range(8)) + "│")
+            lines.append("  │" + "".join(
+                (apple_px if apple == 8 * y + x and vram != X_PATTERN else on) if row >> x & 1 else off
+                for x in range(8)) + "│")
         lines.append("  └" + "──" * 8 + "┘")
         lines.append("")
     on_led, off_led = ("\x1b[92m●\x1b[0m", "\x1b[90m○\x1b[0m") if ansi else ("*", ".")
@@ -176,7 +181,7 @@ def play_tty(args, sim, prog):
             ch = queue.popleft() if queue else "."
             vram, led, tick = sim.send(ch)
             frame += 1
-            out.write("\x1b[H" + "\n".join(l + "\x1b[K" for l in render(prog, vram, led, tick, frame)) + "\n")
+            out.write("\x1b[H" + "\n".join(l + "\x1b[K" for l in render(prog, vram, led, tick, frame, apple=sim.apple)) + "\n")
             out.flush()
             nxt += period
             dt = nxt - time.monotonic()
@@ -198,7 +203,7 @@ def play_headless(args, sim, prog):
         if args.print_frames:
             print("F %016x %02x %04x" % last)
     vram, led, tick = last
-    print("\n".join(render(prog, vram, led, tick, len(keys), ansi=False)))
+    print("\n".join(render(prog, vram, led, tick, len(keys), ansi=False, apple=sim.apple)))
     return last
 
 

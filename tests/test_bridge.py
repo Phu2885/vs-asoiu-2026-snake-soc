@@ -41,9 +41,9 @@ def main():
                 g.step(low)
                 steps_n += 1
                 first = True
-                # Клавиша — на одном кадре, затем простой. Ход делается каждые 15 тиков: либо кадр меняется
+                # Клавиша — на одном кадре, затем простой. Ход делается каждые 30 тиков: либо кадр меняется
                 # (ход виден), либо, если змейка вошла в клетку, только что покинутую хвостом, кадр тот же
-                # (ход «невидим») — тогда ход считается состоявшимся по тайм-ауту в 20 тиков от якоря.
+                # (ход «невидим») — тогда ход считается состоявшимся по тайм-ауту в 40 тиков от якоря.
                 for _ in range(60):
                     vram, led, tick = sim.send(key if first else ".")
                     first = False
@@ -54,8 +54,8 @@ def main():
                     elif vram != last:
                         anchor = tick
                         break
-                    elif ((tick - anchor) & 0xFFFF) >= 20:
-                        anchor = (anchor + 15) & 0xFFFF
+                    elif ((tick - anchor) & 0xFFFF) >= 40:
+                        anchor = (anchor + 30) & 0xFFFF
                         break
                 else:
                     print("FAIL: ход не наступил за 60 кадров"); bad += 1; raise SystemExit(1)
@@ -65,6 +65,10 @@ def main():
                 if vram != g.frame():
                     print("FAIL: партия %d, ход %d: RTL %016x, модель %016x (до хода %016x)" %
                           (game + 1, steps_n, vram, g.frame(), before))
+                    bad += 1
+                    raise SystemExit(1)
+                if g.apple is not None and sim.apple != g.apple:
+                    print("FAIL: партия %d, ход %d: яблоко в RAM[6]=%r, в модели %r" % (game + 1, steps_n, sim.apple, g.apple))
                     bad += 1
                     raise SystemExit(1)
                 if led != len(g.cells) - 3:

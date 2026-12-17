@@ -81,7 +81,7 @@ def draw_leds(pg, screen, fonts, led, y, labels=None):
         text(pg, screen, fonts["small"], str(b), (cx, y + 78), DIM, center=True)
 
 
-def draw(pg, screen, fonts, info, prog, vram, led, tick, frame, mono):
+def draw(pg, screen, fonts, info, prog, vram, led, tick, frame, mono, apple_cell=None):
     screen.fill(BG)
     text(pg, screen, fonts["title"], info["title"], (W // 2, 18), TXT, center=True)
     text(pg, screen, fonts["small"], "16-битное ядро + MMIO, RTL в Icarus Verilog", (W // 2, 56), DIM, center=True)
@@ -90,7 +90,12 @@ def draw(pg, screen, fonts, info, prog, vram, led, tick, frame, mono):
         side = 8 * cell + 7 * gap
         pg.draw.rect(screen, PANEL, (x0 - 14, y0 - 14, side + 28, side + 28), border_radius=16)
         game_over = vram == info["x_pattern"]
-        apple = set() if (mono or game_over) else apple_cells(vram)
+        if mono or game_over:
+            apple = set()
+        elif apple_cell is not None:                     # точная позиция из RAM[6] (V_APPLE)
+            apple = {(apple_cell & 7, apple_cell >> 3)}
+        else:                                            # запасной вариант: одинокая клетка
+            apple = apple_cells(vram)
         for y in range(8):
             for x in range(8):
                 on = vram >> (8 * y + x) & 1
@@ -153,7 +158,7 @@ def run(sim, info, prog, fps=20.0, mono=False, max_frames=None, events=None, sho
             last = sim.send(ch)
             sent.append(ch)
             frame += 1
-            draw(pg, screen, fonts, info, prog, last[0], last[1], last[2], frame, mono)
+            draw(pg, screen, fonts, info, prog, last[0], last[1], last[2], frame, mono, getattr(sim, "apple", None))
             pg.display.flip()
             if fps > 0:
                 clock.tick(fps)

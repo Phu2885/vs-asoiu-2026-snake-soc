@@ -32,8 +32,8 @@ while step < 24:
         if vram != last:
             anchor = tick
             break
-        if ((tick - anchor) & 0xFFFF) >= 20:
-            anchor = (anchor + 15) & 0xFFFF
+        if ((tick - anchor) & 0xFFFF) >= 40:
+            anchor = (anchor + 30) & 0xFFFF
             break
     last = vram
     if g.over:

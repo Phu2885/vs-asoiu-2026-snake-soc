@@ -102,6 +102,20 @@ def main():
     check("яблоко: одиночная клетка", play_gui.apple_cells(v) == {(6, 0)}, play_gui.apple_cells(v))
     check("яблоко: у змейки нет одиночных клеток", play_gui.apple_cells(v & ~(1 << 6)) == set())
 
+    # яблоко рядом с головой (раньше сливалось со змейкой): с позицией из RAM оно красное, голова зелёная
+    pg.init()
+    scr = pg.display.set_mode((play_gui.W, play_gui.H))
+    fonts = {"title": play_gui.load_font(pg, 28, True), "big": play_gui.load_font(pg, 26, True),
+             "small": play_gui.load_font(pg, 18)}
+    v2 = 0
+    for (x, y) in [(3, 0), (3, 1), (3, 2), (3, 3)]:          # яблоко (3,0), голова (3,1), тело ниже
+        v2 |= 1 << (8 * y + x)
+    px = lambda x, y: tuple(scr.get_at((62 + x * 55 + 25, 96 + y * 55 + 25)))[:3]
+    play_gui.draw(pg, scr, fonts, info, "snake", v2, 0, 0, 1, False, apple_cell=3)
+    check("яблоко рядом с головой: красное", px(3, 0) == play_gui.RED, px(3, 0))
+    check("яблоко рядом с головой: голова зелёная", px(3, 1) == play_gui.GREEN, px(3, 1))
+    pg.quit()
+
     sim = new_sim("snake")
     try:   # партия: держим D до удара о стену; на последнем кадре снимок
         res = play_gui.run(sim, info, "snake", fps=0, max_frames=14, events=scripted({1: [kd(pg.K_d, "d")]}),

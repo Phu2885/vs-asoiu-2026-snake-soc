@@ -79,7 +79,8 @@ module tb_play;
                 step_clk;
                 ext = ext + 1;
             end
-            $display("F %016h %02h %04h", vram, led, dut.mem.u_mmio.tick);
+            // 4-е поле — ячейка RAM[6] (V_APPLE змейки): позиция яблока 0..63, чтобы окно рисовало его красным
+            $display("F %016h %02h %04h %04h", vram, led, dut.mem.u_mmio.tick, dut.mem.ram[6]);
             $fflush;
         end
     end
